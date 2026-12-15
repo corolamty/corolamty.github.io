@@ -9,7 +9,8 @@
 <link rel="icon" href="../img/favicon.png">
 <meta name="claude:search" content="Bitácora de cultivo de violas comestibles: registra siembras, brotes, riegos, fertilizante, temperatura, humedad, trasplantes, cosechas, entregas y gastos por lote. Calcula las fechas de cada etapa a partir de la siembra y muestra germinación, flores por semana, dinero y gráficas de cómo cambia cada registro en el tiempo. Parecida a una libreta de campo o un diario de huerto.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Corola · bitácora de cultivo. Violeta de la flor manda, verde hoja apoya, amarillo del centro es el acento.
    Plus Jakarta Sans en todo; tarjeta de Hoy en violeta profundo con la línea de vida; iconos propios por tipo. */
@@ -106,12 +107,49 @@ input[type=file]{padding:10px;min-height:auto}
 .gal figure{margin:0;cursor:pointer}.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
 .gal figcaption{font-size:12px;color:var(--mut);font-weight:600;margin-top:3px}
 pre.res{white-space:pre-wrap;font:600 14px/1.6 "Plus Jakarta Sans",sans-serif;margin:0;padding:14px 0}
+
+/* ===== Estilo de la página de Corola (corolamty.github.io) ===== */
+:root,:root[data-theme=dark]{color-scheme:light;--bg:#f6f1e8;--card:#fff;--ink:#2a2233;--mut:#6b6475;--line:#e2dbe9;--vio:#3c246b;--vioD:#3c246b;--vio2:#ece6f3;--leaf:#2f6b40;--leaf2:#e3f1e6;--sun:#e8b923;--bad:#a3242c;--sh:none;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Inter",system-ui,sans-serif}
+body{font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--vio);letter-spacing:0}
+h2{font-size:32px;margin:36px 0 14px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.top{background:rgba(246,241,232,.94);backdrop-filter:blur(8px)}
+.top .logo img{display:block;height:34px;width:auto}
+.top p{font-weight:500;font-size:13px;letter-spacing:.02em}
+nav.tabs{background:#fff}
+nav.tabs a{font-weight:500;color:var(--mut)}
+nav.tabs a.on{color:var(--vio)}
+@media(min-width:800px){nav.tabs{background:none}nav.tabs a.on{background:var(--vio2)}}
+.hero{--mut:#d9cdee;--card:#4a2f7d;--line:#5a3d8f;--vio:#cdbfe6;border-radius:6px;box-shadow:none}
+.hero .big{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;font-size:clamp(56px,11vw,84px)}
+.hero .sub{font-weight:500}
+.next{border-top-color:#5a3d8f}
+.next b{font-family:var(--serif);font-weight:600;font-size:21px}
+.next .pill{color:#2a2233;font-weight:600;letter-spacing:.02em}
+button,.btn{font:500 15px var(--sans);border-radius:6px}
+.quick button{font-weight:500}
+.pri,.filters button.on{background:var(--vio);color:#fff;border-color:var(--vio);border-radius:999px}
+.box,.stat,.chart,.aviso{border-radius:6px}
+.d{border-radius:4px;background:var(--vio2)}
+.d b{font-family:var(--serif);font-weight:600;font-size:22px}
+.item .t{font-weight:600}
+.stat .n{font-family:var(--serif);font-weight:500;font-size:clamp(36px,6vw,48px)}
+.stat .l,.lead,.chart .k,.aviso .s,.grp h3{font-weight:500}
+.grp h3{font-family:var(--sans);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--vio)}
+.chart h3{font-size:22px}
+label{font-weight:600}
+input,select,textarea{font:400 16px var(--sans);border-radius:6px;background:#fff}
+.msg{border-radius:6px;font-weight:500}
+.sheet form{border-radius:10px 10px 0 0}@media(min-width:600px){.sheet form{border-radius:10px}}
+pre.res{font:500 14px/1.6 var(--sans)}
+.toast{font-weight:600}
 </style>
 </head>
 <body>
 <header class="top"><div class="row">
-<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="15" cy="13" rx="8" ry="10" fill="#7b4fc4" transform="rotate(-20 15 13)"/><ellipse cx="29" cy="13" rx="8" ry="10" fill="#7b4fc4" transform="rotate(20 29 13)"/><ellipse cx="10" cy="24" rx="8" ry="6.5" fill="#b99ef2"/><ellipse cx="34" cy="24" rx="8" ry="6.5" fill="#b99ef2"/><ellipse cx="22" cy="31" rx="10" ry="9" fill="#e9dcff"/><circle cx="22" cy="24" r="3.6" fill="#f2c230"/></svg>
-<div><h1>Corola</h1><p id="sub">Bitácora del cultivo · violas</p></div>
+<a href="../" class="logo" aria-label="Corola, página principal"><img src="../img/logo.png" alt="Corola" width="92" height="35"></a>
+<div><h1 class="vh">Corola</h1><p id="sub">Bitácora del cultivo · violas</p></div>
 <nav class="tabs" aria-label="Secciones"><a href="#hoy"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Hoy</a><a href="#bitacora"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Bitácora</a><a href="#lotes"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/></svg>Lotes</a><a href="#numeros"><svg class="ic" viewBox="0 0 24 24"><path d="M5 20V11M11 20V5M17 20v-7M3 20h18"/></svg>Números</a><a href="#graficas"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 8-9M15 6h5v5"/></svg>Gráficas</a></nav></div></header>
 <main class="wrap">
 <div id="status" class="msg">Cargando tus registros…</div>
