@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corola · Violas comestibles cultivadas en Monterrey</title>
+<meta name="description" content="Violas comestibles cultivadas en Monterrey y cortadas el día de la entrega, para restaurantes, pastelerías y coctelerías.">
+<meta property="og:title" content="Corola · Violas comestibles de Monterrey">
+<meta property="og:description" content="Cortadas el día de la entrega, para restaurantes, pastelerías y coctelerías.">
+<meta property="og:image" content="img/viola.jpg">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --morado:#3c246b; --morado-2:#5a3d8f; --crema:#f6f1e8; --lavanda:#ece6f3;
+    --tinta:#2a2233; --gris:#6b6475; --linea:#e2dbe9; --amarillo:#e8b923;
+    --serif:"Cormorant Garamond", Georgia, serif; --sans:"Inter", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);color:var(--tinta);background:var(--crema);line-height:1.6;font-size:17px;-webkit-font-smoothing:antialiased}
+  img{display:block;max-width:100%}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+
+  header{position:sticky;top:0;z-index:10;background:rgba(246,241,232,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--linea)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+  header .logo img{height:40px;width:auto}
+  nav{display:flex;gap:28px;font-size:15px}
+  nav a{text-decoration:none;color:var(--gris)}
+  nav a:hover{color:var(--morado)}
+
+  .boton{display:inline-flex;align-items:center;gap:10px;background:var(--morado);color:#fff;text-decoration:none;padding:15px 26px;border-radius:999px;font-weight:500;font-size:16px;transition:background .2s}
+  .boton:hover{background:var(--morado-2)}
+  .boton.claro{background:transparent;color:var(--morado);border:1px solid var(--morado)}
+  .boton.claro:hover{background:var(--lavanda)}
+
+  .eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--morado-2);font-weight:500}
+  h1,h2,h3{font-family:var(--serif);color:var(--morado);font-weight:500;line-height:1.08}
+  h1{font-size:clamp(46px,6.4vw,84px);letter-spacing:-.01em}
+  h2{font-size:clamp(36px,4.4vw,56px)}
+  h3{font-size:30px}
+  .lead{font-size:19px;color:var(--gris);max-width:34em}
+
+  .hero{padding:80px 0 96px}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:64px;align-items:center}
+  .hero h1{margin:18px 0 24px}
+  .hero .acciones{display:flex;gap:14px;flex-wrap:wrap;margin-top:36px}
+  .hero figure{background:var(--morado);border-radius:4px;overflow:hidden;aspect-ratio:4/5}
+  .hero figure img{width:100%;height:100%;object-fit:cover}
+
+  section{padding:96px 0}
+  .cabeza{max-width:40em;margin-bottom:56px}
+  .cabeza h2{margin:14px 0 18px}
+
+  .usos{background:#fff;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+  .tarjetas{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+  .tarjeta img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:4px;margin-bottom:22px}
+  .tarjeta .num{font-family:var(--serif);color:var(--amarillo);font-size:22px}
+  .tarjeta h3{margin:4px 0 10px}
+  .tarjeta p{color:var(--gris);font-size:16px}
+
+  .razones{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--linea)}
+  .razon{padding:36px 32px 8px 0}
+  .razon + .razon{padding-left:32px;border-left:1px solid var(--linea)}
+  .razon h3{font-size:26px;margin-bottom:10px}
+  .razon p{color:var(--gris);font-size:16px}
+
+  .cultivo{background:var(--lavanda)}
+  .cultivo .wrap{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
+  .fotos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .fotos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px}
+  .fotos img:first-child{grid-column:1 / -1;aspect-ratio:16/10}
+  .linea{list-style:none;margin-top:36px;border-left:1px solid #cbbfdc}
+  .linea li{position:relative;padding:0 0 26px 28px}
+  .linea li::before{content:"";position:absolute;left:-6px;top:8px;width:11px;height:11px;border-radius:50%;background:var(--lavanda);border:2px solid var(--morado)}
+  .linea li.hecho::before{background:var(--morado)}
+  .linea .fecha{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--morado-2);font-weight:500}
+  .linea p{color:var(--tinta)}
+
+  .contacto{background:var(--morado);color:#fff;text-align:center;padding:110px 0}
+  .contacto h2{color:#fff;max-width:14em;margin:16px auto 20px}
+  .contacto .eyebrow{color:#d9cdee}
+  .contacto p{color:#ddd3ec;max-width:32em;margin:0 auto 36px;font-size:18px}
+  .contacto .boton{background:var(--crema);color:var(--morado)}
+  .contacto .boton:hover{background:#fff}
+
+  footer{padding:36px 0;font-size:14px;color:var(--gris)}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+  @media (max-width:860px){
+    nav{display:none}
+    .hero{padding:48px 0 64px}
+    .hero .wrap,.cultivo .wrap{grid-template-columns:minmax(0,1fr);gap:40px}
+    .hero figure{max-width:440px}
+    .tarjetas,.razones{grid-template-columns:minmax(0,1fr)}
+    .razon,.razon + .razon{padding:28px 0 4px;border-left:0}
+    .razon + .razon{border-top:1px solid var(--linea)}
+    section{padding:72px 0}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#"><img src="img/logo.png" alt="Corola" width="105" height="40"></a>
+    <nav>
+      <a href="#usos">Usos</a>
+      <a href="#cultivo">Cultivo</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Flores comestibles · Monterrey</span>
+        <h1>Violas cultivadas para comerse.</h1>
+        <p class="lead">Las sembramos desde semilla en una azotea de Monterrey y las cortamos el mismo día que llegan a tu cocina. Para restaurantes, pastelerías y coctelerías.</p>
+        <div class="acciones">
+          <a class="boton" href="https://ig.me/m/corola.mty">Escríbenos por Instagram</a>
+          <a class="boton claro" href="#cultivo">Ver cómo las cultivamos</a>
+        </div>
+      </div>
+      <figure><img src="img/viola.jpg" alt="Una viola morada con el centro amarillo"></figure>
+    </div>
+  </section>
+
+  <section class="usos" id="usos">
+    <div class="wrap">
+      <div class="cabeza">
+        <span class="eyebrow">Usos</span>
+        <h2>Una flor pequeña que cambia el plato.</h2>
+        <p class="lead">Las violas tienen un sabor suave, fresco y un poco dulce. Se ponen al final, justo antes de servir.</p>
+      </div>
+      <div class="tarjetas">
+        <article class="tarjeta">
+          <img src="img/postres.jpg" alt="Pastel blanco decorado con violas moradas y amarillas" loading="lazy">
+          <span class="num">01</span>
+          <h3>En postres</h3>
+          <p>Sobre pasteles, cupcakes, tartas y panna cotta.</p>
+        </article>
+        <article class="tarjeta">
+          <img src="img/ensaladas.jpg" alt="Ensalada verde con violas y rábano" loading="lazy">
+          <span class="num">02</span>
+          <h3>En platos</h3>
+          <p>En ensaladas, crudos y entradas, donde se ven enteras y aportan color.</p>
+        </article>
+        <article class="tarjeta">
+          <img src="img/cocteles.jpg" alt="Coctel lila con una viola flotando y cubos de hielo con flores" loading="lazy">
+          <span class="num">03</span>
+          <h3>En tragos</h3>
+          <p>Flotando en el coctel o congeladas dentro del hielo.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="cabeza">
+        <span class="eyebrow">Por qué Corola</span>
+        <h2>De la azotea a tu cocina, el mismo día.</h2>
+      </div>
+      <div class="razones">
+        <div class="razon">
+          <h3>Hechas para comerse</h3>
+          <p>Las flores de florería se cultivan para verse bonitas, no para comerse. Las nuestras se siembran desde semilla para llegar a un plato.</p>
+        </div>
+        <div class="razon">
+          <h3>Cortadas el día de la entrega</h3>
+          <p>No viajan días en una caja. Se cortan y se entregan en Monterrey y San Pedro el mismo día.</p>
+        </div>
+        <div class="razon">
+          <h3>Duran en tu refri</h3>
+          <p>En un recipiente con tapa, sobre papel húmedo y sin lavar, aguantan de 3 a 5 días.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cultivo" id="cultivo">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Cultivo</span>
+        <h2 style="margin:14px 0 18px">El primer lote ya está sembrado.</h2>
+        <p class="lead">200 semillas de viola, una por celda, sembradas a mano con palillo. Así va el calendario de la primera cosecha.</p>
+        <ul class="linea">
+          <li class="hecho"><span class="fecha">12 de diciembre de 2026</span><p>Siembra del primer lote.</p></li>
+          <li><span class="fecha">Finales de diciembre</span><p>Salen los primeros brotes.</p></li>
+          <li><span class="fecha">Enero de 2027</span><p>Trasplante a maceta.</p></li>
+          <li><span class="fecha">Marzo de 2027</span><p>Primeras flores y primeras entregas.</p></li>
+        </ul>
+      </div>
+      <div class="fotos">
+        <img src="img/charola.jpg" alt="Charola de siembra con sustrato en cada celda" loading="lazy">
+        <img src="img/semilla.jpg" alt="Semilla de viola en la punta de un palillo" loading="lazy">
+        <img src="img/celda.jpg" alt="Sembrando una semilla en una celda" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section class="contacto" id="contacto">
+    <div class="wrap">
+      <span class="eyebrow">Contacto</span>
+      <h2>¿Quieres violas en tu carta en marzo?</h2>
+      <p>Estamos armando la lista de las primeras entregas. Mándanos un mensaje y te contamos cantidades, días de entrega y precio.</p>
+      <a class="boton" href="https://ig.me/m/corola.mty">Escribir a @corola.mty</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Corola · Monterrey, Nuevo León</span>
+    <a href="https://www.instagram.com/corola.mty/">@corola.mty</a>
+  </div>
+</footer>
+
+</body>
+</html>
