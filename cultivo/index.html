@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Corola · Cultivo</title>
+<meta name="google" content="notranslate">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../img/favicon.png">
 <meta name="claude:search" content="Bitácora de cultivo de violas comestibles: registra siembras, brotes, riegos, fertilizante, temperatura, humedad, trasplantes, cosechas, entregas y gastos por lote. Calcula las fechas de cada etapa a partir de la siembra y muestra germinación, flores por semana, dinero y gráficas de cómo cambia cada registro en el tiempo. Parecida a una libreta de campo o un diario de huerto.">
@@ -224,9 +225,9 @@ let tlLote=null;const tlObs=new ResizeObserver(()=>tlLote&&drawTL(tlLote));
 function drawTL(l){tlLote=l;const s=document.getElementById('tl');if(!s)return;tlObs.disconnect();tlObs.observe(s);const W=s.clientWidth,H=s.clientHeight;if(!W)return;
  const p=18,x=d=>p+(W-2*p)*Math.max(0,Math.min(168,d))/168,y=70,narrow=W<520,d=diff(siembraDe(l),today());
  const seg=[[0,28,'var(--vio)','Semillero'],[28,84,'var(--leaf)','Crece'],[84,168,'#c24f9a','Flor']];
- let o='';seg.forEach(([a,b,c,n])=>{o+='<rect x="'+x(a)+'" y="'+(y-7)+'" width="'+(x(b)-x(a)-3)+'" height="14" rx="7" fill="'+c+'" opacity=".9"/><text x="'+((x(a)+x(b))/2)+'" y="'+(y-16)+'" text-anchor="middle" font-size="13" font-weight="600" fill="var(--mut)">'+n+'</text>'});
+ let o='';seg.forEach(([a,b,c,n],si)=>{if(narrow&&si===0)n='';o+='<rect x="'+x(a)+'" y="'+(y-7)+'" width="'+(x(b)-x(a)-3)+'" height="14" rx="7" fill="'+c+'" opacity=".9"/><text x="'+((x(a)+x(b))/2)+'" y="'+(y-16)+'" text-anchor="middle" font-size="13" font-weight="600" fill="var(--mut)">'+n+'</text>'});
  const mk=[[0,narrow?'Siembra':'Siembra'],[28,'Trasplante'],[84,narrow?'Flor':'Primera flor'],[168,'Fin']];
- mk.forEach(([k,n],i)=>{const f=add(siembraDe(l),k);o+='<circle cx="'+x(k)+'" cy="'+y+'" r="7" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="'+x(k)+'" y="'+(y+28)+'" text-anchor="'+(i===0?'start':i===3?'end':'middle')+'" font-size="12" fill="var(--ink)" font-weight="600">'+n+'</text><text x="'+x(k)+'" y="'+(y+44)+'" text-anchor="'+(i===0?'start':i===3?'end':'middle')+'" font-size="12" fill="var(--mut)">'+fmt(f)+'</text>'});
+ mk.forEach(([k,n],i)=>{const f=add(siembraDe(l),k),up=narrow&&i===1,ty=up?y-34:y+28,dy=up?y-18:y+44;o+='<circle cx="'+x(k)+'" cy="'+y+'" r="7" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="'+x(k)+'" y="'+ty+'" text-anchor="'+(i===0?'start':i===3?'end':'middle')+'" font-size="12" fill="var(--ink)" font-weight="600">'+n+'</text><text x="'+x(k)+'" y="'+dy+'" text-anchor="'+(i===0?'start':i===3?'end':'middle')+'" font-size="12" fill="var(--mut)">'+fmt(f)+'</text>'});
  if(d>=0&&d<=168){const X=x(d);o+='<line x1="'+X+'" x2="'+X+'" y1="'+(y-30)+'" y2="'+(y+8)+'" stroke="var(--sun)" stroke-width="3"/><circle cx="'+X+'" cy="'+(y-32)+'" r="6" fill="var(--sun)"/>'}
  s.innerHTML=o}
 function proximas(){const t=today(),out=[];L.forEach(l=>hitosDe(l).forEach(h=>{if(!h.hecho&&diff(t,h.fecha)<=60)out.push(h)}));out.sort((a,b)=>a.fecha.localeCompare(b.fecha));
