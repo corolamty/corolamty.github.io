@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corola · Cultivo</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../img/favicon.png">
+<meta name="claude:search" content="Bitácora de cultivo de violas comestibles: registra siembras, brotes, riegos, fertilizante, temperatura, humedad, trasplantes, cosechas, entregas y gastos por lote. Calcula las fechas de cada etapa a partir de la siembra y muestra germinación, flores por semana, dinero y gráficas de cómo cambia cada registro en el tiempo. Parecida a una libreta de campo o un diario de huerto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Corola · bitácora de cultivo. Violeta de la flor manda, verde hoja apoya, amarillo del centro es el acento.
+   Plus Jakarta Sans en todo; tarjeta de Hoy en violeta profundo con la línea de vida; iconos propios por tipo. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f3f8,#100c16);--card:light-dark(#ffffff,#1a1522);--ink:light-dark(#1c1526,#f1ecf7);--mut:light-dark(#6c6379,#a89fb6);--line:light-dark(#e6e1ee,#2b2436);--vio:light-dark(#4b2a7b,#b99ef2);--vioD:#24123f;--vio2:light-dark(#efe8fa,#241a33);--leaf:light-dark(#2f6b40,#80c893);--leaf2:light-dark(#e3f1e6,#15261a);--sun:#f2c230;--bad:light-dark(#a3242c,#f08a8f);--sh:light-dark(0 1px 2px rgb(40 20 70/.06),0 0 0 transparent)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
+svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.top{background:var(--card);border-bottom:1px solid var(--line)}
+.top .row{display:flex;align-items:center;gap:12px;max-width:1100px;margin:auto;padding:12px max(5vw,16px)}
+.top h1{font-size:22px}.top p{margin:0;color:var(--mut);font-size:13px;font-weight:600}
+.top .row>div{flex:1}
+.wrap{max-width:1100px;margin:auto;padding:0 max(5vw,16px)}
+nav.tabs{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px 10px;color:var(--mut);text-decoration:none;font-size:12px;font-weight:700;min-height:60px}
+nav.tabs a.on{color:var(--vio)}
+@media(min-width:800px){body{padding-bottom:0}nav.tabs{position:static;background:none;border:0;display:flex;gap:4px;padding:0;grid-template-columns:none}nav.tabs a{flex-direction:row;gap:8px;min-height:44px;padding:8px 14px;border-radius:10px;font-size:14px}nav.tabs a.on{background:var(--vio2)}.top .row{flex-wrap:nowrap}}
+section.v{display:none;padding:22px 0 48px}section.v.on{display:block}
+.hero{--ink:#fff;--mut:#c9b8ea;--card:#2c1850;--vio:#b99ef2;--leaf:#7fd394;--line:#3a2560;background:var(--vioD);color:#fff;border-radius:22px;padding:22px 22px 6px;margin-bottom:16px;box-shadow:0 10px 30px -12px rgb(36 18 63/.55)}
+.hero .big{font-size:clamp(44px,9vw,68px);font-weight:800;line-height:1;letter-spacing:-.03em;margin:4px 0 6px}
+.hero .sub{color:var(--mut);font-size:14px;font-weight:600}
+.hero .sub.n{color:#fff;font-size:15px}
+.fig{position:relative;height:150px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.next{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;margin:6px -22px 0;padding:14px 22px 16px;border-top:1px solid #3a2560}
+.next b{font-size:17px;flex:1 1 220px}
+.next .pill{background:var(--sun);color:#24123f;font-size:13px;font-weight:800;border-radius:999px;padding:4px 10px}
+h2{font-size:22px;margin:30px 0 12px}
+.quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+button,.btn{font:700 15px "Plus Jakarta Sans",sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:48px;padding:10px 14px;cursor:pointer;text-align:left;box-shadow:var(--sh)}
+button:hover,.btn:hover{border-color:color-mix(in srgb,var(--vio) 40%,var(--line))}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,.item:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.quick button{display:flex;gap:10px;align-items:center;padding:10px 12px;font-size:14px}
+.quick .ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.pri{background:var(--vio);color:light-dark(#fff,#140d20);border-color:var(--vio)}
+.pri:hover{border-color:var(--vio);filter:brightness(1.08)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:2px 16px;box-shadow:var(--sh)}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.d{display:grid;place-items:center;width:46px;height:50px;border-radius:12px;background:var(--vio2);color:var(--vio);line-height:1;flex:none}
+.d b{font-size:19px;font-weight:800}.d small{font-size:11px;font-weight:700;margin-top:-8px}
+.item .t{font-weight:700}.item .s{color:var(--mut);font-size:14px}
+.item.done .t{color:var(--mut);text-decoration:line-through}.item.done .d{background:var(--leaf2);color:var(--leaf)}
+.item.late .d{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.item.click{cursor:pointer}.item.click:hover .t{color:var(--vio)}
+.small{min-height:44px;padding:8px 14px;font-size:14px}
+.empty{color:var(--mut);padding:16px 0;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.stat{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card);box-shadow:var(--sh)}
+.stat .n{font-size:clamp(30px,5vw,40px);font-weight:800;letter-spacing:-.02em;line-height:1.05;color:var(--vio);white-space:nowrap}
+.stat .l{color:var(--mut);font-size:14px;font-weight:600;margin-top:4px}
+.lote{margin-bottom:14px}.lote .hd{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.bars .r{display:grid;grid-template-columns:70px 1fr 64px;gap:10px;align-items:center;padding:6px 0;font-size:14px;font-weight:600}
+.bars .b{height:18px;border-radius:6px;background:var(--leaf2)}.bars .b span{display:block;height:100%;border-radius:6px;background:var(--leaf)}
+.bars .r b{text-align:right;white-space:nowrap}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.filters button{flex:none;min-height:40px;padding:6px 14px;font-size:14px;border-radius:999px;box-shadow:none}
+.filters button.on{background:var(--vio);color:light-dark(#fff,#140d20);border-color:var(--vio)}
+.sheet{position:fixed;inset:0;background:rgb(16 8 30/.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.sheet form{background:var(--card);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px 26px}
+@media(min-width:600px){.sheet{align-items:center}.sheet form{border-radius:22px}}
+label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:14px 0 6px}
+input,select,textarea{width:100%;font:500 16px "Plus Jakarta Sans",sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+textarea{min-height:84px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.acts{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}.acts .grow{flex:1;text-align:center}
+.del{color:var(--bad)}
+.msg{background:var(--vio2);border-radius:12px;padding:12px 14px;margin:16px 0 0;color:var(--ink);font-weight:600}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.charts{display:grid;gap:14px}@media(min-width:900px){.charts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.chart{border:1px solid var(--line);border-radius:16px;padding:16px 16px 8px;background:var(--card);box-shadow:var(--sh)}
+.chart .ch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.chart h3{font-size:18px}.chart .k{color:var(--mut);font-size:14px;font-weight:600}.chart .k b{color:var(--ink)}
+.chart svg{display:block;width:100%;height:220px;margin-top:8px}
+.chart .empty{padding:24px 0}
+.lead{color:var(--mut);margin:-4px 0 16px;font-weight:600}
+.cols{display:grid;gap:0 28px}@media(min-width:1000px){.cols{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.grp{margin-bottom:16px}.grp h3{font-size:13px;font-weight:700;color:var(--mut);margin:0 0 8px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.sh a{color:var(--vio);font-weight:700;font-size:14px;text-decoration:none;padding:10px 0}
+@media(max-width:420px){nav.tabs a{font-size:11px}}
+#avisos{display:grid;gap:8px;margin-bottom:6px}
+.aviso{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);--c:#b7860b}
+.aviso.bad{--c:var(--bad)}.aviso b{display:block}.aviso .s{color:var(--mut);font-size:14px;font-weight:600}
+.aviso .ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.rap span:last-child{display:flex;flex-direction:column;line-height:1.2}.rap small{color:var(--mut);font-size:12px;font-weight:600}
+.th{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:none}
+.fprev{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:8px}
+input[type=file]{padding:10px;min-height:auto}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;padding:14px 0}
+.gal figure{margin:0;cursor:pointer}.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.gal figcaption{font-size:12px;color:var(--mut);font-weight:600;margin-top:3px}
+pre.res{white-space:pre-wrap;font:600 14px/1.6 "Plus Jakarta Sans",sans-serif;margin:0;padding:14px 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="row">
+<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="15" cy="13" rx="8" ry="10" fill="#7b4fc4" transform="rotate(-20 15 13)"/><ellipse cx="29" cy="13" rx="8" ry="10" fill="#7b4fc4" transform="rotate(20 29 13)"/><ellipse cx="10" cy="24" rx="8" ry="6.5" fill="#b99ef2"/><ellipse cx="34" cy="24" rx="8" ry="6.5" fill="#b99ef2"/><ellipse cx="22" cy="31" rx="10" ry="9" fill="#e9dcff"/><circle cx="22" cy="24" r="3.6" fill="#f2c230"/></svg>
+<div><h1>Corola</h1><p id="sub">Bitácora del cultivo · violas</p></div>
+<nav class="tabs" aria-label="Secciones"><a href="#hoy"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Hoy</a><a href="#bitacora"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Bitácora</a><a href="#lotes"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/></svg>Lotes</a><a href="#numeros"><svg class="ic" viewBox="0 0 24 24"><path d="M5 20V11M11 20V5M17 20v-7M3 20h18"/></svg>Números</a><a href="#graficas"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 8-9M15 6h5v5"/></svg>Gráficas</a></nav></div></header>
+<main class="wrap">
+<div id="status" class="msg">Cargando tus registros…</div>
+<div id="login" class="msg" hidden style="font-weight:400">
+<p style="font-weight:600;margin:0 0 6px">Entra para ver tu bitácora</p>
+<p style="margin:0 0 12px">Escribe tu correo y te mando un enlace para entrar. Solo funciona con la cuenta autorizada.</p>
+<form id="lf" style="display:flex;gap:8px;flex-wrap:wrap"><input id="le" type="email" required autocomplete="email" placeholder="tu correo" style="flex:1;min-width:200px;padding:10px 12px;border-radius:10px;border:1px solid #cbbfdc;font:inherit"><button type="submit" style="padding:10px 16px;border-radius:10px;border:0;background:#3c246b;color:#fff;font:inherit;font-weight:600;cursor:pointer">Enviarme el enlace</button></form>
+<p id="lm" style="margin:10px 0 0"></p>
+</div>
+<section class="v" id="v-hoy">
+<div class="hero" id="hero"></div>
+<div id="avisos"></div>
+<div class="cols"><div>
+<h2>Registrar</h2><div id="quick"></div>
+</div><div>
+<h2>Próximas fechas</h2><div class="box" id="prox"></div>
+<div class="sh"><h2>Lo último</h2><a href="#bitacora">Ver bitácora</a></div><div class="box" id="ult"></div>
+</div></div>
+</section>
+<section class="v" id="v-bitacora"><h2>Bitácora</h2><div class="filters" id="filt"></div><div class="box" id="bit"></div></section>
+<section class="v" id="v-lotes"><h2>Lotes</h2><div id="lotesL"></div><div class="acts"><button class="pri" id="nuevoLote">Nuevo lote</button></div></section>
+<section class="v" id="v-numeros"><h2>Números</h2><div id="nums"></div></section>
+<section class="v" id="v-graficas"><h2>Gráficas</h2><p class="lead">Cómo sube y baja cada cosa que registras, con todos tus registros.</p><div class="charts" id="grafs"></div></section>
+</main>
+<div class="sheet" id="sheet"><form id="f" autocomplete="off"></form></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,(b||1)-1,c||1)};
+const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fmt=s=>{const d=parse(s);return d.getDate()+' '+MES[d.getMonth()]};
+const today=()=>ymd(new Date());
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const money=n=>'$'+Math.round(n).toLocaleString('es-MX');
+const T={
+ siembra:{n:'Siembra',c:'#7b4fc4',f:[['semillas','Semillas sembradas','n'],['celdas','Celdas usadas','n']]},
+ brotes:{n:'Brotes',c:'#5aa36b',f:[['brotes','Brotes contados','n']]},
+ riego:{n:'Riego',c:'#3f8fc4',f:[['litros','Litros (aprox.)','n']]},
+ fert:{n:'Fertilizante',c:'#2f6b40',f:[['producto','Producto','t'],['dosis','Dosis (g por litro)','n']]},
+ lectura:{n:'Lectura termómetro',c:'#d0632a',f:[['temp','Temperatura (°C)','n'],['hum','Humedad (%)','n']]},
+ clima:{n:'Temperatura del día',c:'#e08a2c',f:[['tmin','Mínima °C','n'],['tmax','Máxima °C','n'],['hum','Humedad %','n']]},
+ trasplante:{n:'Trasplante',c:'#8a5a2b',f:[['macetas','Macetas trasplantadas','n']]},
+ cosecha:{n:'Cosecha',c:'#c24f9a',f:[['flores','Flores cosechadas','n'],['matas','Matas en producción','n'],['flores10','De ellas, las 10 matas marcadas','n']]},
+ entrega:{n:'Entrega a Cache',c:'#f2c230',f:[['flores','Flores entregadas','n'],['precio','Precio por flor ($)','n']]},
+ perdida:{n:'Pérdida',c:'#a3242c',f:[['matas','Matas perdidas','n'],['causa','Causa','t']]},
+ gasto:{n:'Compra',c:'#6b6278',f:[['concepto','Qué compraste','t'],['monto','Monto ($)','n']]},
+ nota:{n:'Nota',c:'#9a8fb0',f:[]},
+ hito:{n:'Paso hecho',c:'#4b2a7b',f:[],hide:1}
+};
+const IC={
+ siembra:'<ellipse cx="12" cy="12" rx="4.5" ry="8" transform="rotate(35 12 12)"/><path d="M9.5 14.5l5-5"/>',
+ brotes:'<path d="M12 21v-9M12 12C12 8.5 9.5 6 5 6c0 4 3 6 7 6zM12 10c0-3 2.2-5 6.5-5 0 3.4-2.3 5-6.5 5z"/>',
+ riego:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+ fert:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9"/>',
+ lectura:'<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0zM12 10v6"/>',
+ clima:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ trasplante:'<path d="M5 11h14l-2 9H7zM12 11V7M12 7c-1.5-2-3.5-2.5-5-1.5M12 7c1.5-2 3.5-2.5 5-1.5"/>',
+ cosecha:'<ellipse cx="12" cy="5.5" rx="2.4" ry="3"/><ellipse cx="12" cy="12.5" rx="2.4" ry="3"/><ellipse cx="8.5" cy="9" rx="3" ry="2.4"/><ellipse cx="15.5" cy="9" rx="3" ry="2.4"/><path d="M12 15.5V21"/>',
+ entrega:'<path d="M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/>',
+ perdida:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+ gasto:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/>',
+ nota:'<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',
+ hito:'<path d="M5 12.5l4.5 4.5L19 7"/>'};
+const GRUPOS=[['La planta',['siembra','brotes','trasplante','cosecha','perdida']],['Cuidados',['riego','fert']],['Ambiente',['lectura','clima']],['Dinero',['entrega','gasto']],['Otros',['nota']]];
+const ico=k=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(IC[k]||IC.nota)+'</svg>';
+const dchip=f=>{const d=parse(f);return '<span class="d"><b>'+d.getDate()+'</b><small>'+MES[d.getMonth()]+'</small></span>'};
+const HITOS=[
+ {k:'siembra',d:0,n:'Siembra',tipo:'siembra'},
+ {k:'brotes',d:7,n:'Revisar brotes y quitar el domo poco a poco',tipo:'brotes'},
+ {k:'perlita',d:14,n:'Comprar perlita y macetas para el trasplante',tipo:'hito'},
+ {k:'mezcla',d:26,n:'Preparar la mezcla del trasplante (reposa 2 días)',tipo:'hito'},
+ {k:'trasplante',d:28,n:'Trasplante a maceta de 4"',tipo:'trasplante'},
+ {k:'fert',d:42,n:'Primer fertilizante suave',tipo:'fert'},
+ {k:'flor',d:84,n:'Primera flor: muestra a Cache y marcar 10 matas',tipo:'hito'},
+ {k:'fin',d:168,n:'Fin de producción: reemplazar las matas',tipo:'hito'}];
+let db=null,assets=null,R=[],L=[],gotR=false,gotL=false,filtro='';
+const ultimo=(tipo,lote)=>R.find(r=>r.tipo===tipo&&(!lote||r.lote===lote));
+const litrosRapido=()=>{const u=ultimo('riego');return u&&num(u.litros)?num(u.litros):1};
+function avisos(){const l=loteActivo(),out=[],t=today();
+ if(l){const d=diff(siembraDe(l),t);
+  if(d>=0&&d<168){const u=ultimo('riego',l.id);const n=u?diff(u.fecha,t):null;
+   if(n===null)out.push(['bad','riego','Aún no hay riegos registrados en '+l.nombre,'Registra el primero para que la app lleve la cuenta.']);
+   else if(n>=2)out.push([n>=3?'bad':'warn','riego','Último riego hace '+n+' días','Fue el '+fmt(u.fecha)+(u.litros?' · '+u.litros+' L':'')+'. Revisa la humedad del sustrato.']);}
+  const late=hitosDe(l).filter(h=>!h.hecho&&h.fecha<t);if(late.length)out.push(['bad','hito',late.length===1?'Un paso atrasado: '+late[0].n:late.length+' pasos atrasados','Desde el '+fmt(late[0].fecha)+'. Márcalo como hecho en Próximas fechas.']);
+  const lec=R.filter(r=>(r.tipo==='lectura'&&r.temp!==undefined&&r.temp!=='')).sort((a,b)=>ts(b)-ts(a))[0];
+  if(lec&&Date.now()-ts(lec)<36*36e5){const v=num(lec.temp),germ=d>=-1&&d<28,lo=germ?18:12,hi=germ?20:24;
+   if(v<lo||v>hi)out.push([Math.abs(v<lo?lo-v:v-hi)>=2?'bad':'warn','lectura','El cuarto está en '+v+' °C','Lo ideal ahora es '+lo+'–'+hi+' °C. Lectura de '+cuando(lec.fecha)+(lec.hora?' a las '+lec.hora:'')+'.'])}}
+ $('#avisos').innerHTML=out.map(([k,ic,a,b])=>'<div class="aviso '+k+'"><span class="ico">'+ico(ic)+'</span><div><b>'+esc(a)+'</b><div class="s">'+esc(b)+'</div></div></div>').join('')}
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)};
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const sortR=()=>R.sort((a,b)=>(b.fecha+(b.hora||'')).localeCompare(a.fecha+(a.hora||''))||(b.creado||0)-(a.creado||0));
+const regsLote=id=>R.filter(r=>r.lote===id);
+function siembraDe(l){const s=regsLote(l.id).filter(r=>r.tipo==='siembra').sort((a,b)=>a.fecha.localeCompare(b.fecha))[0];return s?s.fecha:l.siembra}
+function hitosDe(l){const s=siembraDe(l),rs=regsLote(l.id);return HITOS.map(h=>{const r=rs.filter(x=>h.tipo==='hito'?(x.tipo==='hito'&&x.key===h.k):x.tipo===h.tipo).sort((a,b)=>a.fecha.localeCompare(b.fecha))[0];return{...h,fecha:add(s,h.d),hecho:r?r.fecha:null,lote:l}})}
+function loteActivo(){const t=today();const act=L.filter(l=>diff(siembraDe(l),t)<=175).sort((a,b)=>siembraDe(a).localeCompare(siembraDe(b)));return act[0]||L[0]}
+function etapa(d){return d<0?'Por sembrar':d<7?'Germinando a oscuras':d<28?'Plántula en semillero':d<84?'Creciendo en maceta':d<168?'En flor':'Terminó'}
+function hero(){const l=loteActivo(),h=$('#hero');if(!l){h.innerHTML='<p class="sub">Todavía no hay lotes. Crea el primero en la pestaña Lotes.</p>';$('#sub').textContent='Bitácora del cultivo';return}
+ const s=siembraDe(l),d=diff(s,today()),nx=hitosDe(l).find(x=>!x.hecho);
+ $('#sub').textContent=l.nombre+' · '+etapa(d);
+ h.innerHTML='<div class="sub n">'+esc(l.nombre)+'</div><div class="big">'+(d===-1?'Falta 1 día':d<0?'Faltan '+(-d)+' días':'Día '+d)+'</div><div class="sub">'+esc(etapa(d))+' · '+(d<0?'siembra el ':'sembrado el ')+fmt(s)+'</div><div class="fig"><svg id="tl" role="img" aria-label="Línea de vida del lote"></svg></div>'+(nx?'<div class="next"><span class="sub">Lo que sigue</span><b>'+esc(nx.n)+'</b><span class="pill">'+fmt(nx.fecha)+' · '+cuando(nx.fecha)+'</span></div>':'');
+ drawTL(l)}
+function cuando(f){const n=diff(today(),f);return n===0?'hoy':n===1?'mañana':n===-1?'ayer':n>0?'en '+n+' días':'hace '+(-n)+' días'}
+let tlLote=null;const tlObs=new ResizeObserver(()=>tlLote&&drawTL(tlLote));
+function drawTL(l){tlLote=l;const s=document.getElementById('tl');if(!s)return;tlObs.disconnect();tlObs.observe(s);const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const p=18,x=d=>p+(W-2*p)*Math.max(0,Math.min(168,d))/168,y=70,narrow=W<520,d=diff(siembraDe(l),today());
+ const seg=[[0,28,'var(--vio)','Semillero'],[28,84,'var(--leaf)','Crece'],[84,168,'#c24f9a','Flor']];
+ let o='';seg.forEach(([a,b,c,n])=>{o+='<rect x="'+x(a)+'" y="'+(y-7)+'" width="'+(x(b)-x(a)-3)+'" height="14" rx="7" fill="'+c+'" opacity=".9"/><text x="'+((x(a)+x(b))/2)+'" y="'+(y-16)+'" text-anchor="middle" font-size="13" font-weight="600" fill="var(--mut)">'+n+'</text>'});
+ const mk=[[0,narrow?'Siembra':'Siembra'],[28,'Trasplante'],[84,narrow?'Flor':'Primera flor'],[168,'Fin']];
+ mk.forEach(([k,n],i)=>{const f=add(siembraDe(l),k);o+='<circle cx="'+x(k)+'" cy="'+y+'" r="7" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="'+x(k)+'" y="'+(y+28)+'" text-anchor="'+(i===0?'start':i===3?'end':'middle')+'" font-size="12" fill="var(--ink)" font-weight="600">'+n+'</text><text x="'+x(k)+'" y="'+(y+44)+'" text-anchor="'+(i===0?'start':i===3?'end':'middle')+'" font-size="12" fill="var(--mut)">'+fmt(f)+'</text>'});
+ if(d>=0&&d<=168){const X=x(d);o+='<line x1="'+X+'" x2="'+X+'" y1="'+(y-30)+'" y2="'+(y+8)+'" stroke="var(--sun)" stroke-width="3"/><circle cx="'+X+'" cy="'+(y-32)+'" r="6" fill="var(--sun)"/>'}
+ s.innerHTML=o}
+function proximas(){const t=today(),out=[];L.forEach(l=>hitosDe(l).forEach(h=>{if(!h.hecho&&diff(t,h.fecha)<=60)out.push(h)}));out.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+ $('#prox').innerHTML=out.length?out.slice(0,8).map((h,i)=>'<div class="item'+(h.fecha<t?' late':'')+'">'+dchip(h.fecha)+'<div><div class="t">'+esc(h.n)+'</div><div class="s">'+esc(h.lote.nombre)+' · '+cuando(h.fecha)+'</div></div><button class="small" data-h="'+i+'">Hecho</button></div>').join(''):'<p class="empty">Nada en los próximos 60 días.</p>';
+ $('#prox').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const h=out[+b.dataset.h];if(h.tipo==='hito')guardar({tipo:'hito',key:h.k,lote:h.lote.id,fecha:today(),hora:hora(),nota:h.n});else abrir({tipo:h.tipo,lote:h.lote.id})})}
+const hora=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+function resumen(r){const t=T[r.tipo]||T.nota;const parts=(t.f||[]).filter(([k])=>r[k]!==undefined&&r[k]!=='').map(([k,n,ty])=>ty==='n'?(k==='monto'||k==='precio'?money(num(r[k])):r[k])+' '+n.toLowerCase().replace(/ \(.*\)/,''):r[k]);if(r.nota)parts.push(r.nota);return parts.join(' · ')}
+function itemR(r){const t=T[r.tipo]||T.nota,l=L.find(x=>x.id===r.lote);return '<div class="item click" data-id="'+esc(r.id)+'" tabindex="0">'+dchip(r.fecha)+'<div><div class="t">'+esc(r.tipo==='hito'?(r.nota||'Paso hecho'):t.n)+'</div><div class="s">'+esc((r.tipo==='hito'?'':resumen(r))+(l?(r.tipo==='hito'?'':' · ')+l.nombre:''))+'</div></div>'+(r.foto?'<img class="th" src="/_blob/'+encodeURIComponent(r.foto)+'" alt="Foto" loading="lazy">':'<span class="s">'+esc(r.hora||'')+'</span>')+'</div>'}
+function bindR(el){el.querySelectorAll('[data-id]').forEach(e=>{const go=()=>abrir(R.find(r=>r.id===e.dataset.id));e.onclick=go;e.onkeydown=k=>{if(k.key==='Enter')go()}})}
+function vistas(){hero();proximas();
+ $('#quick').innerHTML=GRUPOS.map(([g,ks])=>'<div class="grp"><h3>'+g+'</h3><div class="quick">'+ks.map(k=>{const t=T[k];return '<button data-t="'+k+'" style="--c:'+t.c+'"><span class="ico">'+ico(k)+'</span>'+t.n+'</button>'}).join('')+(g==='Cuidados'?'<button id="rapido" class="rap" style="--c:'+T.riego.c+'"><span class="ico">'+ico('hito')+'</span><span>Regué ahora<small>'+litrosRapido()+' L · un toque</small></span></button>':'')+'</div></div>').join('');
+ $('#rapido').onclick=()=>{const l=loteActivo();guardar({tipo:'riego',litros:litrosRapido(),lote:l?l.id:'',fecha:today(),hora:hora(),nota:''})};
+ avisos();
+ $('#quick').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>abrir({tipo:b.dataset.t}));
+ const RU=R.filter(r=>r.tipo!=='lectura');$('#ult').innerHTML=RU.length?RU.slice(0,8).map(itemR).join(''):'<p class="empty">Aún no hay registros. Toca un botón de arriba.</p>';bindR($('#ult'));
+ $('#filt').innerHTML='<button data-f="" class="'+(filtro?'':'on')+'">Todo</button>'+Object.entries(T).map(([k,t])=>'<button data-f="'+k+'" class="'+(filtro===k?'on':'')+'">'+t.n+'</button>').join('');
+ $('#filt').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;vistas()});
+ const rs=R.filter(r=>!filtro||r.tipo===filtro);$('#bit').innerHTML=rs.length?rs.map(itemR).join(''):'<p class="empty">Sin registros de este tipo.</p>';bindR($('#bit'));
+ $('#lotesL').innerHTML=L.length?L.map(l=>{const h=hitosDe(l);return '<div class="box lote"><div class="hd" style="padding:14px 0 6px"><div><h3 style="font-size:20px">'+esc(l.nombre)+'</h3><div class="s" style="color:var(--mut);font-size:14px;font-weight:600">'+esc(l.semillas||'?')+' semillas · '+esc(l.celdas||'?')+' celdas'+(l.nota?' · '+esc(l.nota):'')+'</div></div><button class="small" data-l="'+esc(l.id)+'">Editar</button></div>'+h.map(x=>'<div class="item'+(x.hecho?' done':'')+'">'+dchip(x.hecho||x.fecha)+'<div class="t">'+esc(x.n)+'</div><span class="s" style="color:var(--leaf)">'+(x.hecho?ico('hito'):'')+'</span></div>').join('')+(()=>{const fs=regsLote(l.id).filter(r=>r.foto);return fs.length?'<div class="gal">'+fs.slice(0,12).map(r=>'<figure data-id="'+esc(r.id)+'"><img src="/_blob/'+encodeURIComponent(r.foto)+'" alt="'+esc((T[r.tipo]||T.nota).n)+'" loading="lazy"><figcaption>'+fmt(r.fecha)+'</figcaption></figure>').join('')+'</div>':''})()+'</div>'}).join(''):'<p class="empty">Sin lotes todavía.</p>';
+ bindR($('#lotesL'));$('#lotesL').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>abrirLote(L.find(l=>l.id===b.dataset.l)));
+ numeros();if(location.hash==='#graficas')graficas()}
+const ts=r=>parse(r.fecha).getTime()+(r.hora?(parseInt(r.hora.slice(0,2))*60+parseInt(r.hora.slice(3,5)))*6e4:432e5);
+const serie=(tipo,k,hh)=>R.filter(r=>r.tipo===tipo&&r[k]!==undefined&&r[k]!=='').map(r=>({x:hh!=null?parse(r.fecha).getTime()+hh*36e5:ts(r),y:num(r[k])}));
+const porDia=(tipo,fn)=>{const m={};R.filter(r=>r.tipo===tipo).forEach(r=>{m[r.fecha]=(m[r.fecha]||0)+fn(r)});return Object.keys(m).map(f=>({x:parse(f).getTime()+432e5,y:m[f]}))};
+const acum=(tipo,fn)=>{let s=0;return R.filter(r=>r.tipo===tipo).sort((a,b)=>ts(a)-ts(b)).map(r=>({x:ts(r),y:s+=fn(r)}))};
+const G=[
+ {id:'g-temp',t:'Temperatura',u:' °C',band:[18,20],bandL:'Ideal para germinar',e:'Registra una lectura del termómetro para ver la curva.',s:()=>[{c:'#d0632a',p:serie('lectura','temp').concat(serie('clima','tmin',6),serie('clima','tmax',15))}]},
+ {id:'g-hum',t:'Humedad',u:' %',e:'Registra la humedad del termómetro para verla aquí.',s:()=>[{c:'#3f8fc4',p:serie('lectura','hum').concat(serie('clima','hum',12))}]},
+ {id:'g-brotes',t:'Brotes contados',u:'',e:'Los brotes se cuentan a partir de una semana después de sembrar.',s:()=>[{c:'#5aa36b',p:serie('brotes','brotes')}]},
+ {id:'g-riego',t:'Riego por día',u:' L',bars:1,e:'Aún no hay riegos registrados.',s:()=>[{c:'#3f8fc4',p:porDia('riego',r=>num(r.litros))}]},
+ {id:'g-cos',t:'Flores cosechadas por día',u:'',bars:1,e:'Las cosechas empiezan cuando abran las primeras flores.',s:()=>[{c:'#c24f9a',p:porDia('cosecha',r=>num(r.flores))}]},
+ {id:'g-din',t:'Dinero acumulado',u:'',money:1,e:'Sin gastos ni entregas todavía.',s:()=>[{c:'#6b6278',n:'Gastado',p:acum('gasto',r=>num(r.monto))},{c:'#2f6b40',n:'Vendido',p:acum('entrega',r=>num(r.flores)*num(r.precio))}]}];
+let GD=[];const gObs=new ResizeObserver(()=>GD.forEach(dib));
+const fv=(c,v)=>c.money?money(v):(Math.round(v*10)/10)+c.u;
+function kpi(c,s){if(c.money)return s.map(x=>x.n+' <b>'+money(x.p.length?x.p.at(-1).y:0)+'</b>').join(' · ');const p=s[0].p.slice().sort((a,b)=>a.x-b.x),ys=p.map(q=>q.y);if(c.bars)return 'Total <b>'+fv(c,ys.reduce((a,b)=>a+b,0))+'</b>';return 'Último <b>'+fv(c,ys.at(-1))+'</b> · mín '+fv(c,Math.min(...ys))+' · máx '+fv(c,Math.max(...ys))}
+function graficas(){GD=[];gObs.disconnect();$('#grafs').innerHTML=G.map(c=>{const s=c.s().map(x=>({...x,p:x.p.sort((a,b)=>a.x-b.x)})),n=s.reduce((a,x)=>a+x.p.length,0);if(n)GD.push({c,s});return '<div class="chart"><div class="ch"><h3>'+esc(c.t)+'</h3>'+(n?'<span class="k">'+kpi(c,s)+'</span>':'')+'</div>'+(n?'<svg id="'+c.id+'" role="img" aria-label="Gráfica de '+esc(c.t)+'"></svg>':'<p class="empty">'+esc(c.e)+'</p>')+'</div>'}).join('');GD.forEach(g=>{const e=document.getElementById(g.c.id);if(e)gObs.observe(e)});GD.forEach(dib)}
+function paso(r){const b=10**Math.floor(Math.log10(r||1)),m=r/b;return b*(m<=1?1:m<=2?2:m<=5?5:10)}
+function dib({c,s}){const svg=document.getElementById(c.id);if(!svg)return;const W=svg.clientWidth,H=svg.clientHeight||220;if(!W)return;
+ const all=s.flatMap(x=>x.p);let x0=Math.min(...all.map(q=>q.x)),x1=Math.max(...all.map(q=>q.x));if(c.bars||x1-x0<36e5){x0-=432e5;x1+=432e5}
+ let y0=Math.min(...all.map(q=>q.y)),y1=Math.max(...all.map(q=>q.y));if(c.band){y0=Math.min(y0,c.band[0]);y1=Math.max(y1,c.band[1])}if(c.bars||c.money)y0=0;
+ const st=paso((y1-y0||Math.abs(y1)||1)/4);y0=Math.floor((y0-(c.bars||c.money?0:st/2))/st)*st;y1=Math.ceil((y1+st/2)/st)*st;
+ const L=c.money?58:40,Rm=14,T=10,B=34,X=v=>L+(W-L-Rm)*(v-x0)/(x1-x0),Y=v=>T+(H-T-B)*(1-(v-y0)/(y1-y0));let o='';
+ for(let v=y0;v<=y1+st/1e3;v+=st){const yy=Y(v);o+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(yy+4)+'" text-anchor="end" font-size="12" fill="var(--mut)">'+esc(c.money?money(v):Math.round(v*10)/10)+'</text>'}
+ if(c.band){const a=Y(c.band[1]),b=Y(c.band[0]);o+='<rect x="'+L+'" y="'+a+'" width="'+(W-L-Rm)+'" height="'+(b-a)+'" fill="#5aa36b" opacity=".16"/><text x="'+(L+6)+'" y="'+(b-7)+'" font-size="12" font-weight="600" fill="var(--leaf)">'+esc(c.bandL+' '+c.band[0]+'–'+c.band[1]+c.u)+'</text>'}
+ const span=x1-x0,n=Math.max(2,Math.min(6,Math.floor((W-L)/110)));for(let i=0;i<n;i++){const v=x0+span*i/(n-1),d=new Date(v),lab=span<=3*864e5?d.getDate()+' '+MES[d.getMonth()]+' '+pad(d.getHours())+':00':d.getDate()+' '+MES[d.getMonth()];o+='<text x="'+X(v)+'" y="'+(H-10)+'" text-anchor="'+(i===0?'start':i===n-1?'end':'middle')+'" font-size="12" fill="var(--mut)">'+esc(lab)+'</text>'}
+ s.forEach(x=>{if(!x.p.length)return;if(c.bars){const bw=Math.max(4,Math.min(26,(W-L-Rm)/(x.p.length*1.8)));x.p.forEach(q=>{o+='<rect x="'+(X(q.x)-bw/2)+'" y="'+Y(q.y)+'" width="'+bw+'" height="'+(Y(y0)-Y(q.y))+'" rx="3" fill="'+x.c+'"><title>'+esc(fv(c,q.y))+'</title></rect>'});return}
+  o+='<path d="'+x.p.map((q,i)=>(i?'L':'M')+X(q.x).toFixed(1)+' '+Y(q.y).toFixed(1)).join('')+'" fill="none" stroke="'+x.c+'" stroke-width="2.5" stroke-linejoin="round"'+(c.money?'':'')+'/>';
+  const r=x.p.length>60?0:3.5;if(r)x.p.forEach(q=>{const d=new Date(q.x);o+='<circle cx="'+X(q.x)+'" cy="'+Y(q.y)+'" r="'+r+'" fill="var(--card)" stroke="'+x.c+'" stroke-width="2"><title>'+esc(d.getDate()+' '+MES[d.getMonth()]+' '+pad(d.getHours())+':'+pad(d.getMinutes())+' · '+fv(c,q.y))+'</title></circle>'});
+  if(x.n){const q=x.p.at(-1);o+='<text x="'+Math.min(X(q.x),W-Rm)+'" y="'+(Y(q.y)-9)+'" text-anchor="end" font-size="12" font-weight="600" fill="'+x.c+'">'+esc(x.n)+'</text>'}});
+ svg.innerHTML=o}
+function semana(f){const d=parse(f);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)}
+function numeros(){let o='';const g=R.filter(r=>r.tipo==='gasto').reduce((s,r)=>s+num(r.monto),0),e=R.filter(r=>r.tipo==='entrega').reduce((s,r)=>s+num(r.flores)*num(r.precio),0);
+ L.forEach(l=>{const rs=regsLote(l.id),sb=rs.filter(r=>r.tipo==='siembra').reduce((s,r)=>s+num(r.semillas),0)||num(l.semillas),br=Math.max(0,...rs.filter(r=>r.tipo==='brotes').map(r=>num(r.brotes))),mc=rs.filter(r=>r.tipo==='trasplante').reduce((s,r)=>s+num(r.macetas),0),pe=rs.filter(r=>r.tipo==='perdida').reduce((s,r)=>s+num(r.matas),0);
+  o+='<h3 style="font-size:20px;margin:8px 0 10px">'+esc(l.nombre)+'</h3><div class="grid">'+st(br?Math.round(br/Math.max(sb,1)*100)+'%':'—','Germinación ('+br+' de '+sb+')')+st(mc?Math.max(0,mc-pe):(br?Math.max(0,br-pe):'—'),'Matas vivas'+(pe?' · '+pe+' perdidas':''))+'</div>'});
+ const cos=R.filter(r=>r.tipo==='cosecha'),wk={};cos.forEach(r=>{const k=semana(r.fecha);(wk[k]=wk[k]||{f:0,m:0,f10:0,n10:0});wk[k].f+=num(r.flores);wk[k].m=Math.max(wk[k].m,num(r.matas));if(r.flores10!==undefined&&r.flores10!==''){wk[k].f10+=num(r.flores10);wk[k].n10=1}});
+ const ks=Object.keys(wk).sort().slice(-10),mx=Math.max(1,...ks.map(k=>wk[k].f)),con10=ks.filter(k=>wk[k].n10),prom10=con10.length?con10.reduce((s,k)=>s+wk[k].f10/10,0)/con10.length:null;
+ o+='<h3 style="font-size:20px;margin:24px 0 10px">Flores por semana</h3>'+(ks.length?'<div class="bars">'+ks.map(k=>'<div class="r"><span>'+fmt(k)+'</span><div class="b"><span style="width:'+(wk[k].f/mx*100)+'%"></span></div><b>'+wk[k].f+'</b></div>').join('')+'</div>':'<p class="empty">Las cosechas empiezan en marzo. Aquí saldrá cada semana.</p>');
+ o+='<div class="grid" style="margin-top:12px">'+st(prom10!==null?prom10.toFixed(1):'—','Flores por mata a la semana (10 matas marcadas)')+st(ks.length&&wk[ks.at(-1)].m?(wk[ks.at(-1)].f/wk[ks.at(-1)].m).toFixed(1):'—','Flores por mata, última semana (todas)')+'</div>';
+ o+='<h3 style="font-size:20px;margin:24px 0 10px">Dinero</h3><div class="grid">'+st(money(e),'Vendido a Cache')+st(money(g),'Gastado')+st(money(e-g),e-g>=0?'Ganancia':'Falta recuperar')+'</div>';
+ const en=R.filter(r=>r.tipo==='entrega').slice().sort((a,b)=>a.fecha.localeCompare(b.fecha)),tf=en.reduce((s,r)=>s+num(r.flores),0);
+ o+='<div class="sh"><h3 style="font-size:20px;margin:24px 0 10px">Resumen para Cache</h3>'+(en.length?'<button class="small" id="copiar">Copiar texto</button>':'')+'</div>'+(en.length?'<div class="box"><pre class="res" id="resumen">'+esc(resumenCache(en,tf))+'</pre></div>':'<p class="empty">Cuando registres entregas a Cache, aquí sale un resumen listo para mandarle.</p>');
+ $('#nums').innerHTML=o}
+function resumenCache(en,tf){const tot=en.reduce((s,r)=>s+num(r.flores)*num(r.precio),0);return 'Violas comestibles · entregas a City Roots\n\n'+en.map(r=>fmt(r.fecha)+' · '+num(r.flores)+' flores × '+money(num(r.precio))+' = '+money(num(r.flores)*num(r.precio))).join('\n')+'\n\nTotal: '+tf+' flores · '+money(tot)}
+document.addEventListener('click',async e=>{if(e.target.id!=='copiar')return;const t=$('#resumen').textContent;try{await navigator.clipboard.writeText(t);toast('Copiado')}catch(_){const s=getSelection(),rg=document.createRange();rg.selectNodeContents($('#resumen'));s.removeAllRanges();s.addRange(rg);toast('Texto seleccionado: cópialo')}});
+const st=(n,l)=>'<div class="stat"><div class="n">'+esc(n)+'</div><div class="l">'+esc(l)+'</div></div>';
+function abrir(r){r=r||{};const nuevo=!r.id,t=r.tipo||'nota',f=$('#f');
+ f.innerHTML='<h2 style="margin-top:0">'+(nuevo?'Nuevo registro':'Editar registro')+'</h2><label for="ft">Tipo</label><select id="ft">'+Object.entries(T).filter(([k,x])=>!x.hide||k===t).map(([k,x])=>'<option value="'+k+'"'+(k===t?' selected':'')+'>'+x.n+'</option>').join('')+'</select><div class="two"><div><label for="ff">Fecha</label><input type="date" id="ff" value="'+esc(r.fecha||today())+'"></div><div><label for="fh">Hora</label><input type="time" id="fh" value="'+esc(r.hora||hora())+'"></div></div><label for="fl">Lote</label><select id="fl"><option value="">Sin lote</option>'+L.map(l=>'<option value="'+esc(l.id)+'"'+((r.lote??(loteActivo()||{}).id)===l.id?' selected':'')+'>'+esc(l.nombre)+'</option>').join('')+'</select><div id="fx"></div><label for="fn">Nota</label><textarea id="fn" placeholder="Algo que quieras recordar">'+esc(r.nota||'')+'</textarea>'+(assets?'<label for="fp">Foto</label>'+(r.foto?'<img class="fprev" id="fpv" src="/_blob/'+encodeURIComponent(r.foto)+'" alt="Foto del registro">':'<img class="fprev" id="fpv" alt="" hidden>')+'<input type="file" id="fp" accept="image/*" capture="environment">':'')+'<div class="acts">'+(nuevo?'':'<button type="button" class="del" id="fd">Borrar</button>')+'<button type="button" id="fc">Cancelar</button><button type="submit" class="pri grow">Guardar</button></div>';
+ const campos=()=>{const tt=T[$('#ft').value];$('#fx').innerHTML=tt.f.map(([k,n,ty])=>'<label for="x-'+k+'">'+n+'</label><input id="x-'+k+'" '+(ty==='n'?'type="number" inputmode="decimal" step="any"':'type="text"')+' value="'+esc(r[k]??'')+'">').join('')};
+ campos();$('#ft').onchange=campos;$('#fc').onclick=cerrar;
+ if(!nuevo){let arm=false;$('#fd').onclick=async()=>{if(!arm){arm=true;$('#fd').textContent='¿Seguro? Toca otra vez';return}try{await db.collection('registros').doc(r.id).delete();cerrar();toast('Borrado')}catch(e){toast('No se pudo borrar')}}}
+ const fp=$('#fp');if(fp)fp.onchange=()=>{const fl=fp.files[0],pv=$('#fpv');if(fl&&pv){pv.src=URL.createObjectURL(fl);pv.hidden=false}};
+ f.onsubmit=async ev=>{ev.preventDefault();const tt=$('#ft').value,d={tipo:tt,fecha:$('#ff').value||today(),hora:$('#fh').value||'',lote:$('#fl').value,nota:$('#fn').value.trim(),creado:r.creado||Date.now()};if(r.key)d.key=r.key;if(r.foto)d.foto=r.foto;T[tt].f.forEach(([k,,ty])=>{const v=$('#x-'+k).value.trim();if(v!=='')d[k]=ty==='n'?num(v):v});
+  const fl=fp&&fp.files[0];if(fl){const b=f.querySelector('[type=submit]');b.disabled=true;b.textContent='Subiendo foto…';try{d.foto=(await assets.upload(fl)).id}catch(e){b.disabled=false;b.textContent='Guardar';toast('No se pudo subir la foto');return}}
+  guardar(d,r.id)};
+ $('#sheet').classList.add('on');setTimeout(()=>$('#ft').focus(),50)}
+async function guardar(d,id){if(!db){toast('Sin conexión a tus datos');return}if(!d.creado)d.creado=Date.now();try{await db.collection('registros').doc(id||nid()).set(d);cerrar();toast('Guardado')}catch(e){toast('No se pudo guardar, intenta otra vez')}}
+function abrirLote(l){l=l||{};const nuevo=!l.id,f=$('#f');
+ f.innerHTML='<h2 style="margin-top:0">'+(nuevo?'Nuevo lote':'Editar lote')+'</h2><label for="ln">Nombre</label><input id="ln" value="'+esc(l.nombre||'Lote '+(L.length+1))+'"><label for="ls">Siembra planeada</label><input type="date" id="ls" value="'+esc(l.siembra||today())+'"><div class="two"><div><label for="lse">Semillas</label><input type="number" inputmode="numeric" id="lse" value="'+esc(l.semillas??'')+'"></div><div><label for="lc">Celdas</label><input type="number" inputmode="numeric" id="lc" value="'+esc(l.celdas??'')+'"></div></div><label for="lno">Nota</label><textarea id="lno">'+esc(l.nota||'')+'</textarea><p class="sub" style="color:var(--mut);font-size:14px">Cuando registres la siembra real, las fechas se recalculan desde ese día.</p><div class="acts"><button type="button" id="fc">Cancelar</button><button type="submit" class="pri grow">Guardar</button></div>';
+ $('#fc').onclick=cerrar;f.onsubmit=async ev=>{ev.preventDefault();const d={nombre:$('#ln').value.trim()||'Lote',siembra:$('#ls').value||today(),semillas:num($('#lse').value),celdas:num($('#lc').value),nota:$('#lno').value.trim()};try{await db.collection('lotes').doc(l.id||nid()).set(d);cerrar();toast('Lote guardado')}catch(e){toast('No se pudo guardar')}};
+ $('#sheet').classList.add('on')}
+function cerrar(){$('#sheet').classList.remove('on')}
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')cerrar()};document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrar()});
+$('#nuevoLote').onclick=()=>db?abrirLote():toast('Sin conexión a tus datos');
+function ruta(){const h=(location.hash||'#hoy').slice(1),ok=['hoy','bitacora','lotes','numeros','graficas'].includes(h)?h:'hoy';if(ok==='graficas')requestAnimationFrame(graficas);document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+ok));if(ok==='hoy'&&tlLote)requestAnimationFrame(()=>drawTL(tlLote))}
+addEventListener('hashchange',ruta);ruta();vistas();
+const docs=s=>(s.docs||[]).map(d=>({id:d.id,...d.data()}));
+const listo=()=>{if(gotR&&gotL){clearTimeout(tmo);$('#status').style.display='none'}};
+const tmo=setTimeout(()=>{if(!(gotR&&gotL))$('#status').textContent='Está tardando en cargar. Revisa tu conexión; tus registros siguen guardados.'},10000);
+const SB_URL='https://sefqkfsrjwuhnnzdfzoa.supabase.co',SB_KEY='sb_publishable__SZrdmpgTJX9EI3_MksBvw_eYu52T1n';
+function makeDb(sb){const subs={};
+ const load=async c=>{const {data,error}=await sb.from('docs').select('id,data').eq('collection',c);if(error)throw error;return {docs:data.map(r=>({id:r.id,data:()=>r.data}))}};
+ const emit=async c=>{for(const x of subs[c]||[]){try{x.cb(await load(c))}catch(e){x.err&&x.err(e)}}};
+ return {refresh(){Object.keys(subs).forEach(emit)},collection(c){return{
+  onSnapshot(cb,err){(subs[c]=subs[c]||[]).push({cb,err});load(c).then(cb,err)},
+  doc(id){return{
+   async set(d){const {error}=await sb.from('docs').upsert({collection:c,id,data:d,updated_at:new Date().toISOString()},{onConflict:'owner,collection,id'});if(error)throw error;emit(c)},
+   async delete(){const {error}=await sb.from('docs').delete().eq('collection',c).eq('id',id);if(error)throw error;emit(c)}}}}}}}
+(async()=>{if(!window.supabase){$('#status').textContent='No se pudo cargar la conexión. Revisa tu internet y recarga.';clearTimeout(tmo);return}
+ const sb=supabase.createClient(SB_URL,SB_KEY);window.sb=sb;
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){clearTimeout(tmo);$('#status').style.display='none';$('#login').hidden=false;
+  $('#lf').onsubmit=async ev=>{ev.preventDefault();$('#lm').textContent='Enviando…';const {error}=await sb.auth.signInWithOtp({email:$('#le').value.trim(),options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:false}});$('#lm').textContent=error?'No se pudo enviar el enlace. Revisa el correo o intenta en unos minutos.':'Listo. Abre el enlace que te llegó al correo desde este mismo celular o compu.'};
+  sb.auth.onAuthStateChange((e,s)=>{if(s)location.reload()});return}
+ if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname+'#hoy');
+ db=makeDb(sb);
+ const err=()=>{$('#status').style.display='block';$('#status').textContent='No pude leer tus registros. Recarga en un momento.'};
+ db.collection('registros').onSnapshot(s=>{R=docs(s);sortR();gotR=true;listo();vistas()},err);
+ db.collection('lotes').onSnapshot(s=>{L=docs(s).sort((a,b)=>String(a.siembra).localeCompare(String(b.siembra)));gotL=true;listo();vistas()},err);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)db.refresh()});
+ const out=document.createElement('p');out.style.cssText='text-align:center;margin:28px 0;font-size:14px';out.innerHTML='<a href="#" id="salir">Cerrar sesión</a>';document.querySelector('main').appendChild(out);
+ $('#salir').onclick=async e=>{e.preventDefault();await sb.auth.signOut();location.reload()};
+})();
+}
+</script>
+</body>
+</html>
