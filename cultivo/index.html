@@ -144,6 +144,37 @@ input,select,textarea{font:400 16px var(--sans);border-radius:6px;background:#ff
 .sheet form{border-radius:10px 10px 0 0}@media(min-width:600px){.sheet form{border-radius:10px}}
 pre.res{font:500 14px/1.6 var(--sans)}
 .toast{font-weight:600}
+
+/* ===== Acomodo tipo sistema operativo (como la app de CRF) ===== */
+#saludo{margin:6px 0 14px}
+.hola{font-size:clamp(34px,5vw,44px);margin:0}
+.fecha{margin:2px 0 0;color:var(--mut);font-size:14px;text-transform:capitalize}
+.fecha::first-letter{text-transform:uppercase}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.st b{font-family:var(--serif);font-weight:500;font-size:clamp(28px,5vw,38px);line-height:1}
+.st span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.hero{margin-top:4px}
+h3.sec{display:flex;align-items:center;gap:10px;margin:26px 0 10px!important}
+h3.sec::before{content:"";width:18px;height:1px;background:var(--vio)}
+.quick{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media(min-width:700px){.quick{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(min-width:1100px){.quick{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+.quick button.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:118px;padding:16px 10px;background:var(--card)}
+.quick button.tile:hover{border-color:var(--vio)}
+.tile b{font-weight:600;font-size:15px;line-height:1.2}
+.tile small{color:var(--mut);font-size:12px;font-weight:400}
+.tile .ico{width:42px;height:42px}
+#quick .grp{margin-bottom:0}
+/* menú lateral en compu */
+@media(min-width:900px){
+ body{padding-left:230px}
+ .top{position:sticky;top:0;z-index:6}
+ .top .row{max-width:none}
+ nav.tabs{position:fixed!important;top:62px;left:0;bottom:0;width:230px;flex-direction:column!important;align-items:stretch;gap:4px!important;padding:18px 12px!important;background:#fff!important;border-right:1px solid var(--line)!important;border-top:0!important}
+ nav.tabs a{justify-content:flex-start;padding:11px 14px!important;font-size:15px!important}
+ .wrap{max-width:1180px}
+}
 </style>
 </head>
 <body>
@@ -160,12 +191,14 @@ pre.res{font:500 14px/1.6 var(--sans)}
 <p id="lm" style="margin:10px 0 0"></p>
 </div>
 <section class="v" id="v-hoy">
-<div class="hero" id="hero"></div>
+<div id="saludo"></div>
+<div class="stats3" id="stats"></div>
 <div id="avisos"></div>
+<div class="hero" id="hero"></div>
+<div id="quick"></div>
 <div class="cols"><div>
-<h2>Registrar</h2><div id="quick"></div>
-</div><div>
 <h2>Próximas fechas</h2><div class="box" id="prox"></div>
+</div><div>
 <div class="sh"><h2>Lo último</h2><a href="#bitacora">Ver bitácora</a></div><div class="box" id="ult"></div>
 </div></div>
 </section>
@@ -275,8 +308,17 @@ const hora=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes
 function resumen(r){const t=T[r.tipo]||T.nota;const parts=(t.f||[]).filter(([k])=>r[k]!==undefined&&r[k]!=='').map(([k,n,ty])=>ty==='n'?(k==='monto'||k==='precio'?money(num(r[k])):r[k])+' '+n.toLowerCase().replace(/ \(.*\)/,''):r[k]);if(r.nota)parts.push(r.nota);return parts.join(' · ')}
 function itemR(r){const t=T[r.tipo]||T.nota,l=L.find(x=>x.id===r.lote);return '<div class="item click" data-id="'+esc(r.id)+'" tabindex="0">'+dchip(r.fecha)+'<div><div class="t">'+esc(r.tipo==='hito'?(r.nota||'Paso hecho'):t.n)+'</div><div class="s">'+esc((r.tipo==='hito'?'':resumen(r))+(l?(r.tipo==='hito'?'':' · ')+l.nombre:''))+'</div></div>'+(r.foto?'<img class="th" src="/_blob/'+encodeURIComponent(r.foto)+'" alt="Foto" loading="lazy">':'<span class="s">'+esc(r.hora||'')+'</span>')+'</div>'}
 function bindR(el){el.querySelectorAll('[data-id]').forEach(e=>{const go=()=>abrir(R.find(r=>r.id===e.dataset.id));e.onclick=go;e.onkeydown=k=>{if(k.key==='Enter')go()}})}
-function vistas(){hero();proximas();
- $('#quick').innerHTML=GRUPOS.map(([g,ks])=>'<div class="grp"><h3>'+g+'</h3><div class="quick">'+ks.map(k=>{const t=T[k];return '<button data-t="'+k+'" style="--c:'+t.c+'"><span class="ico">'+ico(k)+'</span>'+t.n+'</button>'}).join('')+(g==='Cuidados'?'<button id="rapido" class="rap" style="--c:'+T.riego.c+'"><span class="ico">'+ico('hito')+'</span><span>Regué ahora<small>'+litrosRapido()+' L · un toque</small></span></button>':'')+'</div></div>').join('');
+
+function subT(k){const rs=R.filter(r=>r.tipo===k);if(!rs.length)return 'Sin registros';const u=rs.reduce((a,b)=>a.fecha>b.fecha?a:b);return rs.length+(rs.length===1?' registro':' registros')+' · '+fmt(u.fecha)}
+function saludo(){const d=new Date(),h=d.getHours(),t=today();
+ const DIA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+ $('#saludo').innerHTML='<h2 class="hola">'+(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')+'</h2><p class="fecha">'+DIA[d.getDay()]+', '+d.getDate()+' de '+MESL[d.getMonth()]+'</p>';
+ const l=loteActivo(),dia=l?diff(siembraDe(l),t):null,hoyN=R.filter(r=>r.fecha===t).length;
+ let pend=0;L.forEach(x=>hitosDe(x).forEach(m=>{if(!m.hecho&&diff(t,m.fecha)<=7)pend++}));
+ const st=[[dia!==null&&dia>=0?'Día '+dia:'—',l?esc(l.nombre):'Sin lote','var(--vio)'],[hoyN,'Registros hoy','var(--leaf)'],[pend,'Pendientes esta semana',pend?'#b7860b':'var(--mut)']];
+ $('#stats').innerHTML=st.map(([n,lab,c])=>'<div class="st"><b style="color:'+c+'">'+n+'</b><span>'+lab+'</span></div>').join('')}
+function vistas(){saludo();hero();proximas();
+ $('#quick').innerHTML=GRUPOS.map(([g,ks])=>'<div class="grp"><h3 class="sec">'+g+'</h3><div class="quick">'+ks.map(k=>{const t=T[k];return '<button class="tile" data-t="'+k+'" style="--c:'+t.c+'"><span class="ico">'+ico(k)+'</span><b>'+t.n+'</b><small>'+subT(k)+'</small></button>'}).join('')+(g==='Cuidados'?'<button id="rapido" class="tile" style="--c:'+T.riego.c+'"><span class="ico">'+ico('hito')+'</span><b>Regué ahora</b><small>'+litrosRapido()+' L · un toque</small></button>':'')+'</div></div>').join('');
  $('#rapido').onclick=()=>{const l=loteActivo();guardar({tipo:'riego',litros:litrosRapido(),lote:l?l.id:'',fecha:today(),hora:hora(),nota:''})};
  avisos();
  $('#quick').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>abrir({tipo:b.dataset.t}));
