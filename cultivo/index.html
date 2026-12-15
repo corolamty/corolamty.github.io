@@ -327,7 +327,7 @@ function makeDb(sb){const subs={};
 (async()=>{if(!window.supabase){$('#status').textContent='No se pudo cargar la conexión. Revisa tu internet y recarga.';clearTimeout(tmo);return}
  const sb=supabase.createClient(SB_URL,SB_KEY);window.sb=sb;
  const {data:{session}}=await sb.auth.getSession();
- if(!session){clearTimeout(tmo);$('#status').style.display='none';$('#login').hidden=false;
+ if(!session){clearTimeout(tmo);$('#status').style.display='none';$('#login').hidden=false;document.querySelectorAll('section.v,nav.tabs').forEach(e=>e.style.display='none');
   $('#lf').onsubmit=async ev=>{ev.preventDefault();$('#lm').textContent='Enviando…';const {error}=await sb.auth.signInWithOtp({email:$('#le').value.trim(),options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:false}});$('#lm').textContent=error?'No se pudo enviar el enlace. Revisa el correo o intenta en unos minutos.':'Listo. Abre el enlace que te llegó al correo desde este mismo celular o compu.'};
   sb.auth.onAuthStateChange((e,s)=>{if(s)location.reload()});return}
  if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname+'#hoy');
